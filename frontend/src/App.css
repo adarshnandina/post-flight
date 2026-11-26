@@ -1,0 +1,27 @@
+:root {
+  --accent: #2563eb;
+  --border: #d4d4d8;
+  --muted: #6b7280;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #18181b;
+}
+body { margin: 0; background: #fafafa; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px 24px 64px; }
+h1 { margin: 8px 0 16px; }
+h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+section { margin-bottom: 8px; }
+button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; font: inherit; }
+.dropzone { border: 2px dashed var(--border); border-radius: 8px; padding: 20px; text-align: center; background: #fff; }
+.dropzone.dragging { border-color: var(--accent); background: #eff6ff; }
+.dropzone p { margin: 0 0 10px; }
+.error { color: #991b1b; background: #fee2e2; padding: 8px 12px; border-radius: 6px; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; margin: 0; }
+.summary div { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; }
+.summary dt { color: var(--muted); font-size: 0.8rem; }
+.summary dd { margin: 2px 0 0; word-break: break-word; }
+table.messages { width: 100%; border-collapse: collapse; background: #fff; margin-top: 8px; font-size: 0.9rem; }
+.messages th, .messages td { text-align: left; border-bottom: 1px solid var(--border); padding: 6px 10px; }
+.messages td:first-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clickable { cursor: pointer; }
+.clickable:hover { background: #eff6ff; }

@@ -1,17 +1,45 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { getHealth } from "./api";
+import { ApiError, analyzeLog } from "./api";
+
+const file = new File(["x"], "a.ulg");
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("returns the health payload", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: "ok", version: "0.1.0" }) }),
-  );
-  expect(await getHealth("http://x")).toEqual({ status: "ok", version: "0.1.0" });
+it("returns the parsed analysis on success", async () => {
+  const payload = { summary: { filename: "a.ulg" } };
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => payload }));
+  expect(await analyzeLog(file, "http://x")).toEqual(payload);
 });
 
-it("throws on a non-OK response", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
-  await expect(getHealth("http://x")).rejects.toThrow("500");
+it("shows the backend's 400 message", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => ({ detail: "Not a valid ULog file (bad header)." }),
+    }),
+  );
+  await expect(analyzeLog(file, "http://x")).rejects.toThrow("Not a valid ULog file (bad header).");
+});
+
+it("falls back to a generic message when the error body is not JSON", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => {
+        throw new Error("not json");
+      },
+    }),
+  );
+  await expect(analyzeLog(file, "http://x")).rejects.toThrow("(500)");
+});
+
+it("explains when the backend is unreachable", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+  const err = await analyzeLog(file, "http://x").catch((e: unknown) => e);
+  expect(err).toBeInstanceOf(ApiError);
+  expect((err as Error).message).toContain("Could not reach the backend");
 });

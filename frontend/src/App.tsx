@@ -1,19 +1,38 @@
-import { useEffect, useState } from "react";
-import { getHealth } from "./api";
+import { useCallback, useState } from "react";
+import { analyzeLog } from "./api";
+import MessagesTable from "./components/MessagesTable";
+import SummaryPanel from "./components/SummaryPanel";
+import Upload from "./components/Upload";
+import type { AnalysisResult } from "./types";
+import "./App.css";
 
 export default function App() {
-  const [status, setStatus] = useState("checking backend…");
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    getHealth()
-      .then((h) => setStatus(`backend ${h.status} (v${h.version})`))
-      .catch(() => setStatus("backend unreachable"));
+  const onFile = useCallback(async (file: File) => {
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(await analyzeLog(file));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
   }, []);
 
   return (
-    <main style={{ fontFamily: "system-ui", padding: 24 }}>
+    <main>
       <h1>Postflight</h1>
-      <p>{status}</p>
+      <Upload busy={busy} error={error} onFile={onFile} />
+      {result && (
+        <>
+          <SummaryPanel result={result} />
+          <MessagesTable messages={result.messages} />
+        </>
+      )}
     </main>
   );
 }
