@@ -1,12 +1,62 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from postflight import __version__
 from postflight.main import app
+from postflight.models import AnalysisResult
 
 client = TestClient(app)
+
+
+def _post(name: str, content: bytes):
+    return client.post("/api/analyze", files={"file": (name, content, "application/octet-stream")})
 
 
 def test_health() -> None:
     r = client.get("/api/health")
     assert r.status_code == 200
     assert r.json() == {"status": "ok", "version": __version__}
+
+
+def test_analyze_returns_valid_result(old_log_path: Path) -> None:
+    r = _post("sample.ulg", old_log_path.read_bytes())
+    assert r.status_code == 200
+    result = AnalysisResult.model_validate(r.json())
+    assert result.summary.filename == "sample.ulg"
+    assert result.series.attitude.available
+    assert result.checks == []
+
+
+def test_unavailable_series_keep_all_keys(old_log_path: Path) -> None:
+    body = _post("sample.ulg", old_log_path.read_bytes()).json()
+    assert body["series"]["battery"] == {
+        "available": False, "t_s": [], "voltage_v": [], "current_a": [],
+    }
+    assert set(body["series"]) == {"attitude", "altitude", "battery", "gps"}
+
+
+def test_analyze_sitl_log_is_valid_json_without_nan(sitl_log_path: Path) -> None:
+    r = _post("sitl.ulg", sitl_log_path.read_bytes())
+    assert r.status_code == 200
+    assert "NaN" not in r.text
+    assert r.json()["series"]["gps"]["available"] is True
+
+
+def test_non_ulog_returns_400() -> None:
+    r = _post("notes.txt", b"this is not a flight log")
+    assert r.status_code == 400
+    assert "ULog" in r.json()["detail"]
+
+
+def test_empty_file_returns_400() -> None:
+    assert _post("empty.ulg", b"").status_code == 400
+
+
+def test_missing_file_field_returns_422() -> None:
+    assert client.post("/api/analyze").status_code == 422
+
+
+def test_oversize_upload_returns_413(monkeypatch) -> None:
+    monkeypatch.setattr("postflight.main.MAX_UPLOAD_BYTES", 10)
+    assert _post("big.ulg", b"x" * 100).status_code == 413
