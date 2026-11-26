@@ -37,6 +37,18 @@ Topics found in logs, assumptions, and threshold sources. Written against the fi
 10. **Upload errors:** non-ULog -> 400; over 200 MB -> 413.
 11. **Python:** `requires-python >=3.11`; developed locally on 3.12, CI runs 3.11.
 
+## Health-check assumptions
+
+1. **Armed-only evaluation** uses `vehicle_status.arming_state == 2`. If arming state is not logged, or the vehicle never arms in the log (true for both fixtures), the whole log is checked and the summary says so.
+2. **Battery sag** uses a *trailing* 5 s median (samples from t-5 s to t). Per-cell voltage is `voltage_v / cell_count` because `voltage_cell_v[*]` is 0 in the SITL fixture; the per-cell rules are skipped when `cell_count` is 0 or missing. Samples with a non-finite or <= 1 V reading are treated as "not measured".
+3. **Vibration** uses `vehicle_imu_status.accel_vibration_metric` (instance 0); fallback is a trailing 1 s rolling std of `sensor_combined` accelerometer magnitude, compared against the same thresholds. The two are not the same quantity, so treat the fallback as indicative. Each sample is taken to cover one sample period, so a single 1 Hz sample above the limit counts as 1 s.
+4. **GPS gaps** are measured between consecutive samples of `vehicle_gps_position` (fallback `sensor_gps`). Fix type and satellite count are evaluated per sample.
+5. **Failsafes and errors** treats `vehicle_status.failsafe != 0` as a failsafe. Log messages are filtered to armed windows when arming is logged. If `vehicle_status` is missing the check still runs on messages and says failsafe state was not logged; it is `unavailable` only when both are absent.
+6. A check that raises is reported as `unavailable` instead of failing the request.
+
 ## Threshold sources
 
 See `backend/postflight/thresholds.py`; each value carries a comment with its source.
+
+- Battery, GPS and event-merging values come straight from the spec.
+- **Vibration (15 / 30 m/s²) is unverified.** It is recalled from PX4's vibration guidance / Flight Review colouring, not checked against the docs page. **Open question for the owner:** confirm or replace these from the PX4 vibration-analysis docs, then tune on real logs.

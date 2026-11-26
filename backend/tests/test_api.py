@@ -25,7 +25,12 @@ def test_analyze_returns_valid_result(old_log_path: Path) -> None:
     result = AnalysisResult.model_validate(r.json())
     assert result.summary.filename == "sample.ulg"
     assert result.series.attitude.available
-    assert result.checks == []
+    assert [c.id for c in result.checks] == [
+        "battery_sag", "vibration", "gps_quality", "failsafes_errors",
+    ]
+    by_id = {c.id: c for c in result.checks}
+    assert by_id["battery_sag"].status == "unavailable"  # no battery topic in this log
+    assert by_id["failsafes_errors"].status == "fail"  # 4 ERROR messages
 
 
 def test_unavailable_series_keep_all_keys(old_log_path: Path) -> None:

@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from postflight import __version__
+from postflight.checks import run_checks
 from postflight.models import AnalysisResult
 from postflight.parser import InvalidLogError, build_series, parse_log
 
@@ -51,5 +52,5 @@ def _analyze_bytes(data: bytes, filename: str) -> AnalysisResult:
         summary=log.summary,
         messages=log.messages,
         series=build_series(log),
-        checks=[],  # filled in by the health checks in v0.2.0
+        checks=run_checks(log),
     )
