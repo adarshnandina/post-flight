@@ -2,7 +2,7 @@
 
 Drop in a PX4 `.ulg` flight log, see what happened, and get automatic flags for problems, each one a click away from the moment it happened.
 
-[![CI](https://github.com/OWNER/postflight/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/postflight/actions/workflows/ci.yml)
+[![CI](https://github.com/adarshnandina/postflight/actions/workflows/ci.yml/badge.svg)](https://github.com/adarshnandina/postflight/actions/workflows/ci.yml)
 
 ![Postflight analysing a log](docs/screenshot.png)
 
