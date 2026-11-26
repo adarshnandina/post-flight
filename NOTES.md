@@ -52,3 +52,9 @@ See `backend/postflight/thresholds.py`; each value carries a comment with its so
 
 - Battery, GPS and event-merging values come straight from the spec.
 - **Vibration (15 / 30 m/s²) is unverified.** It is recalled from PX4's vibration guidance / Flight Review colouring, not checked against the docs page. **Open question for the owner:** confirm or replace these from the PX4 vibration-analysis docs, then tune on real logs.
+
+## Robustness (step 8)
+
+No real Flight Review logs were available when this was built (`logs/` was empty), so step 8 was exercised with the two fixtures plus fuzzing: truncated at 0.1 %-99.9 % and with 200 random bytes flipped, through the full API. Result: only 200 or 400, never a 500, each in under 0.1 s. A corrupted file that pyulog can still partly read returns 200 with whatever survived and **no warning to the user** (pyulog only prints to stdout); surfacing `ULog.file_corrupt` is on the roadmap.
+
+**Still to do by hand:** run 2-3 real logs (one clean, one with warnings), compare flags with the plots, and tune `thresholds.py`. The thresholds have only been exercised on synthetic data and the two short fixtures.

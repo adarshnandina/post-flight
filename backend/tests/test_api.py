@@ -65,3 +65,12 @@ def test_missing_file_field_returns_422() -> None:
 def test_oversize_upload_returns_413(monkeypatch) -> None:
     monkeypatch.setattr("postflight.main.MAX_UPLOAD_BYTES", 10)
     assert _post("big.ulg", b"x" * 100).status_code == 413
+
+
+def test_truncated_and_corrupted_logs_never_crash(sitl_log_path: Path) -> None:
+    raw = sitl_log_path.read_bytes()
+    corrupted = bytearray(raw)
+    for i in range(1000, len(corrupted), 997):
+        corrupted[i] = (corrupted[i] + 1) % 256
+    for data in (raw[:200], raw[: len(raw) // 3], raw[:-5], bytes(corrupted)):
+        assert _post("broken.ulg", data).status_code in (200, 400)
