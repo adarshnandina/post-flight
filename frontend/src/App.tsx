@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { analyzeLog } from "./api";
 import GpsMap from "./components/GpsMap";
+import HealthPanel from "./components/HealthPanel";
 import MessagesTable from "./components/MessagesTable";
 import SummaryPanel from "./components/SummaryPanel";
 import TimePlots from "./components/TimePlots";
@@ -59,6 +60,7 @@ export default function App() {
       {result && (
         <>
           <SummaryPanel result={result} />
+          <HealthPanel checks={result.checks} onJump={jumpTo} />
           <div className="toolbar">
             <button type="button" onClick={() => setXRange(null)} disabled={xRange === null}>
               Reset zoom

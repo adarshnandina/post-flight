@@ -255,7 +255,7 @@ def check_vibration(log: ParsedLog) -> HealthCheck:
                 ))
     merged = merge_events(events)
     i = int(np.argmax(x))
-    peak = f"peak {x[i]:.1f} m/s² at {t[i]:.0f} s"
+    peak = f"peak {x[i]:.3g} m/s² at {t[i]:.0f} s"
     if merged:
         summary = f"Vibration was high {_plural(len(merged), 'time')}; {peak} ({source})."
     else:
