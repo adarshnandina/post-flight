@@ -25,3 +25,8 @@ table.messages { width: 100%; border-collapse: collapse; background: #fff; margi
 .messages td:first-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .clickable { cursor: pointer; }
 .clickable:hover { background: #eff6ff; }
+.toolbar { margin-top: 16px; }
+.toolbar button:disabled { background: var(--border); cursor: default; }
+.plot-panel { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px 8px; margin-bottom: 8px; }
+.plot-panel h3 { font-size: 0.9rem; margin: 8px 0 0; color: var(--muted); font-weight: 600; }
+.map { height: 380px; border-radius: 6px; border: 1px solid var(--border); }

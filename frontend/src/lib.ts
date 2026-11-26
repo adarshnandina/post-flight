@@ -92,3 +92,18 @@ export function nearestIndex(times: number[], t: number): number {
   if (lo > 0 && Math.abs(times[lo - 1] - t) <= Math.abs(times[lo] - t)) return lo - 1;
   return lo;
 }
+
+export type XRange = [number, number];
+
+/** Reads the x-range out of a plotly_relayout event, if it carries one. */
+export function parseRelayout(e: Record<string, unknown>): XRange | null | undefined {
+  if (e["xaxis.autorange"] === true) return null;
+  const lo = e["xaxis.range[0]"];
+  const hi = e["xaxis.range[1]"];
+  if (typeof lo === "number" && typeof hi === "number") return [lo, hi];
+  const both = e["xaxis.range"];
+  if (Array.isArray(both) && typeof both[0] === "number" && typeof both[1] === "number") {
+    return [both[0], both[1]];
+  }
+  return undefined; // not an x-axis change
+}
