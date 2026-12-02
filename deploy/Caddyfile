@@ -1,0 +1,7 @@
+# Replace the domain with your VM's DNS name (see DEPLOY.md).
+postflight.example.com {
+	request_body {
+		max_size 50MB
+	}
+	reverse_proxy 127.0.0.1:8001
+}

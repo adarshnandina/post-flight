@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { ApiError, analyzeLog } from "./api";
+import { ApiError, analyzeLog, loadSample } from "./api";
 
 const file = new File(["x"], "a.ulg");
 
@@ -42,4 +42,25 @@ it("explains when the backend is unreachable", async () => {
   const err = await analyzeLog(file, "http://x").catch((e: unknown) => e);
   expect(err).toBeInstanceOf(ApiError);
   expect((err as Error).message).toContain("Could not reach the backend");
+});
+
+it("loads the sample from a relative /api/sample path", async () => {
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: 1 }) });
+  vi.stubGlobal("fetch", fetchMock);
+  await loadSample();
+  expect(fetchMock).toHaveBeenCalledWith("/api/sample", undefined);
+});
+
+it("explains an oversized upload rejected by the proxy in plain words", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: false,
+      status: 413,
+      json: async () => {
+        throw new Error("not json");
+      },
+    }),
+  );
+  await expect(analyzeLog(file, "")).rejects.toThrow("too large");
 });

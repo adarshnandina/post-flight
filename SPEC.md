@@ -105,7 +105,7 @@ Parse with `pyulog`, run checks on full-resolution data, and downsample only wha
 - GPS `lat`/`lon` may be stored as degrees or as integers ×1e7 depending on firmware; detect and normalise to degrees.
 - When a topic has several instances (`multi_id`), use instance 0 and note the choice.
 - Downsample each plotted series to at most **2,000 points** with min/max bucketing, so spikes stay visible.
-- Reject files that are not valid ULog with a clear 400 error; cap uploads at **200 MB**.
+- Reject files that are not valid ULog with a clear 400 error; cap uploads at **50 MB** (public demo; originally 200 MB).
 
 ## Backend API
 

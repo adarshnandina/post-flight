@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { analyzeLog } from "./api";
+import { analyzeLog, loadSample } from "./api";
 import GpsMap from "./components/GpsMap";
 import HealthPanel from "./components/HealthPanel";
 import MessagesTable from "./components/MessagesTable";
@@ -18,11 +18,11 @@ export default function App() {
   const [xRange, setXRange] = useState<XRange | null>(null);
   const [cursorT, setCursorT] = useState<number | null>(null);
 
-  const onFile = useCallback(async (file: File) => {
+  const run = useCallback(async (load: () => Promise<AnalysisResult>) => {
     setBusy(true);
     setError(null);
     try {
-      setResult(await analyzeLog(file));
+      setResult(await load());
       setXRange(null);
       setCursorT(null);
     } catch (e) {
@@ -31,6 +31,9 @@ export default function App() {
       setBusy(false);
     }
   }, []);
+
+  const onFile = useCallback((file: File) => run(() => analyzeLog(file)), [run]);
+  const onSample = useCallback(() => run(() => loadSample()), [run]);
 
   const duration = result?.summary.duration_s ?? 0;
 
@@ -56,7 +59,7 @@ export default function App() {
   return (
     <main>
       <h1>Postflight</h1>
-      <Upload busy={busy} error={error} onFile={onFile} />
+      <Upload busy={busy} error={error} onFile={onFile} onSample={onSample} />
       {result && (
         <>
           <SummaryPanel result={result} />

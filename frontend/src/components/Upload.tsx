@@ -4,9 +4,10 @@ interface Props {
   busy: boolean;
   error: string | null;
   onFile: (file: File) => void;
+  onSample: () => void;
 }
 
-export default function Upload({ busy, error, onFile }: Props) {
+export default function Upload({ busy, error, onFile, onSample }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -34,9 +35,14 @@ export default function Upload({ busy, error, onFile }: Props) {
         {busy ? (
           <progress aria-label="Analysing" />
         ) : (
-          <button type="button" onClick={() => input.current?.click()}>
-            Choose file
-          </button>
+          <div className="actions">
+            <button type="button" onClick={() => input.current?.click()}>
+              Choose file
+            </button>
+            <button type="button" onClick={onSample}>
+              Load sample flight
+            </button>
+          </div>
         )}
         <input
           ref={input}

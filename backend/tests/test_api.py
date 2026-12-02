@@ -1,9 +1,10 @@
 from pathlib import Path
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from postflight import __version__
-from postflight.main import app
+from postflight.main import app, mount_frontend
 from postflight.models import AnalysisResult
 
 client = TestClient(app)
@@ -74,3 +75,35 @@ def test_truncated_and_corrupted_logs_never_crash(sitl_log_path: Path) -> None:
         corrupted[i] = (corrupted[i] + 1) % 256
     for data in (raw[:200], raw[: len(raw) // 3], raw[:-5], bytes(corrupted)):
         assert _post("broken.ulg", data).status_code in (200, 400)
+
+
+def test_sample_matches_analyze_shape() -> None:
+    r = client.get("/api/sample")
+    assert r.status_code == 200
+    result = AnalysisResult.model_validate(r.json())
+    assert result.summary.filename == "sample.ulg"
+    assert result.series.gps.available and result.series.battery.available
+    assert len(result.checks) == 4
+
+
+def test_frontend_mount_serves_files_and_spa_fallback(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("<html>app</html>")
+    (tmp_path / "app.js").write_text("console.log(1)")
+    spa = FastAPI()
+
+    @spa.get("/api/ping")
+    def ping() -> dict[str, str]:
+        return {"ok": "yes"}
+
+    assert mount_frontend(spa, str(tmp_path))
+    c = TestClient(spa)
+    assert c.get("/api/ping").json() == {"ok": "yes"}  # not shadowed by the mount
+    assert "app" in c.get("/").text
+    assert c.get("/app.js").text == "console.log(1)"
+    assert "app" in c.get("/some/client/route").text  # SPA fallback
+    assert c.get("/api/nope").status_code == 404  # unknown API paths stay 404
+
+
+def test_frontend_mount_skipped_when_missing(tmp_path: Path) -> None:
+    assert not mount_frontend(FastAPI(), None)
+    assert not mount_frontend(FastAPI(), str(tmp_path / "nope"))

@@ -10,10 +10,11 @@ Drop in a PX4 `.ulg` flight log, see what happened, and get automatic flags for 
 
 ## Features
 
-- Upload one `.ulg` (up to 200 MB); nothing is stored, everything is processed in memory.
+- Upload one `.ulg` (up to 50 MB); nothing is stored, everything is processed in memory.
 - Flight summary: vehicle, firmware, hardware, duration, UTC start (when GPS time is logged), warning/error counts.
 - Four time-synced plots (attitude with targets, altitude, battery voltage/current, a warnings-and-errors strip) that zoom together, plus a GPS track on OpenStreetMap whose marker follows the cursor.
 - Four rule-based health checks (below). Click any event or log message to zoom every plot to ±10 s around it.
+- "Load sample flight" button analyses a small bundled PX4 SITL log, so visitors can try it without a file.
 - A topic a plot or check needs is missing? It's shown as "not in this log", never a crash.
 
 ## Quick start
@@ -32,10 +33,13 @@ npm ci
 npm run dev
 ```
 
-The frontend talks to `http://localhost:8000` by default; set `VITE_API_URL` to change it. The backend only allows CORS from `http://localhost:5173`.
+The frontend calls relative `/api/...` paths; in dev, Vite proxies them to `http://localhost:8000`. Set `VITE_API_URL` to point at a different backend (the backend only allows CORS from `http://localhost:5173`).
+
+To deploy as a single Docker container behind Caddy, see [DEPLOY.md](DEPLOY.md).
 
 ### Sample logs
 
+- **Bundled sample** (`backend/postflight/data/sample.ulg`, used by the "Load sample flight" button and `GET /api/sample`): the PX4 v1.13 SITL log from the [PX4/pyulog](https://github.com/PX4/pyulog) test folder. PX4 Flight Review logs are shared under CC-BY; credit goes to the PX4 project and pyulog authors.
 - **Test fixtures** in `backend/tests/fixtures/` come from the `test/` folder of [PX4/pyulog](https://github.com/PX4/pyulog): an old-firmware bench log and a PX4 v1.13 SITL log.
 - **Real flights:** download public logs from [PX4 Flight Review](https://review.px4.io) (the *Download* button on a log page) and keep them in `logs/`, which is git-ignored.
 
@@ -69,6 +73,7 @@ frontend/src/         App.tsx  api.ts  lib.ts  types.ts  components/
 
 ## More
 
+- [DEPLOY.md](DEPLOY.md): Docker + Caddy deployment on an Ubuntu VM
 - [ROADMAP.md](ROADMAP.md): what's next
 - [CHANGELOG.md](CHANGELOG.md): what changed
 - [NOTES.md](NOTES.md): topics found in real logs, assumptions, threshold sources

@@ -34,7 +34,7 @@ Topics found in logs, assumptions, and threshold sources. Written against the fi
 7. **Downsampling** keeps the min and max of every column per bucket and shares the resulting index set across all columns of a series, so attitude (6 channels) ends up with coarser buckets than single-channel series. Bucket count shrinks until the union fits in 2,000 points.
 8. **Attitude setpoint** missing -> `available: true` for attitude with empty `*_sp` arrays. Setpoint samples before the first setpoint are `null`.
 9. **Armed value:** `arming_state == 2` is armed in both the old (INIT=0, STANDBY=1, ARMED=2) and new (DISARMED=1, ARMED=2) enums.
-10. **Upload errors:** non-ULog -> 400; over 200 MB -> 413.
+10. **Upload errors:** non-ULog -> 400; over 50 MB -> 413 (lowered from 200 MB for the public demo).
 11. **Python:** `requires-python >=3.11`; developed locally on 3.12, CI runs 3.11.
 
 ## Health-check assumptions
