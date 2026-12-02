@@ -18,14 +18,13 @@ Drop in a PX4 `.ulg` flight log, see what happened, and get automatic flags for 
 
 ## Quick start
 
-You need Python 3.11+ and Node 20+.
+You need [uv](https://docs.astral.sh/uv/) and Node 20+. uv installs Python 3.11+ itself if needed.
 
 ```bash
 # backend (http://localhost:8000)
 cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-uvicorn postflight.main:app --reload
+uv sync
+uv run uvicorn postflight.main:app --reload
 
 # frontend (http://localhost:5173), in a second terminal
 cd frontend
@@ -56,7 +55,7 @@ For every check: only the armed part of the flight is evaluated when arming stat
 ## Development
 
 ```bash
-cd backend && ruff check . && pytest                           # lint + tests
+cd backend && uv run ruff check . && uv run pytest                           # lint + tests
 cd frontend && npm run lint && npx tsc --noEmit && npm test && npm run build
 ```
 
