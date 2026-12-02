@@ -73,7 +73,7 @@ frontend/src/         App.tsx  api.ts  lib.ts  types.ts  components/
 
 ## More
 
-- [DEPLOY.md](DEPLOY.md): Docker + Caddy deployment on an Ubuntu VM
+- [DEPLOY.md](DEPLOY.md): Render.com
 - [ROADMAP.md](ROADMAP.md): what's next
 - [CHANGELOG.md](CHANGELOG.md): what changed
 - [NOTES.md](NOTES.md): topics found in real logs, assumptions, threshold sources
