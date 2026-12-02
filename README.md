@@ -35,7 +35,16 @@ npm run dev
 
 The frontend calls relative `/api/...` paths; in dev, Vite proxies them to `http://localhost:8000`. Set `VITE_API_URL` to point at a different backend (the backend only allows CORS from `http://localhost:5173`).
 
-To deploy as a single Docker container behind Caddy, see [DEPLOY.md](DEPLOY.md).
+### Run with Docker
+
+The `Dockerfile` builds the frontend and serves it from FastAPI, so one container is the whole app:
+
+```bash
+docker build -t postflight .
+docker run --rm -p 8000:8000 postflight   # http://localhost:8000
+```
+
+The image sets `STATIC_DIR=/app/static`; without that variable the backend serves only `/api` (local dev, tests). For HTTPS on a VM, see [DEPLOY.md](DEPLOY.md).
 
 ### Sample logs
 
@@ -63,17 +72,18 @@ cd backend && uv run ruff check . && uv run pytest                           # l
 cd frontend && npm run lint && npx tsc --noEmit && npm test && npm run build
 ```
 
-CI runs exactly these on every push and pull request. Backend tests build synthetic inputs in code so each threshold is tested exactly; frontend tests cover the pure helpers and the API error handling.
+CI runs exactly these on every push and pull request. Backend tests build synthetic inputs in code so each threshold is tested exactly; frontend tests cover the pure helpers and the API client (errors, sample loading).
 
 ```
-backend/postflight/   main.py (routes)  parser.py  checks.py  thresholds.py  models.py
+backend/postflight/   main.py (routes, static serving)  parser.py  checks.py  thresholds.py  models.py  data/sample.ulg
 backend/tests/        test_parser.py  test_checks.py  test_api.py  fixtures/
 frontend/src/         App.tsx  api.ts  lib.ts  types.ts  components/
+Dockerfile  .dockerignore  deploy/ (Caddyfile, update.sh)  DEPLOY.md
 ```
 
 ## More
 
-- [DEPLOY.md](DEPLOY.md): Render.com
+- [DEPLOY.md](DEPLOY.md): Docker + Caddy deployment on an Azure Ubuntu VM (nginx alternative included)
 - [ROADMAP.md](ROADMAP.md): what's next
 - [CHANGELOG.md](CHANGELOG.md): what changed
 - [NOTES.md](NOTES.md): topics found in real logs, assumptions, threshold sources

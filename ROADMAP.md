@@ -24,6 +24,8 @@ suggestion to be changed by the owner.
 ## Known limitations
 
 - Upload shows an indeterminate "analysing" bar, not byte-level progress (uses `fetch`, not XHR).
+- Uploads are capped at 50 MB (public-demo setting in `MAX_UPLOAD_BYTES`, the Caddyfile and the nginx example); raise all three together.
+- No rate limiting on the public demo; each upload is parsed in memory.
 - Only multi-instance 0 of each topic is read.
 - Vibration fallback (`sensor_combined`) is not the same quantity as `vehicle_imu_status` and shares its thresholds.
 - Y-axes don't rescale to the zoomed window; only the x-range is shared.
